@@ -1,0 +1,237 @@
+
+
+```html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VibeBox V6 - Ultimate Persistence</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+    <style>
+        :root { --primary: #6c5ce7; --accent: #56f9f9; --bg: #0d0221; }
+        body { font-family: 'Plus_Jakarta_Sans', sans-serif; background-color: var(--bg); color: #ece0ff; overflow-x: hidden; scroll-behavior: smooth; }
+        .glass { background: rgba(31, 16, 62, 0.7); backdrop-filter: blur(20px); border: 1px solid rgba(172, 163, 255, 0.1); }
+        .neon-btn { background: linear-gradient(135deg, var(--primary), #a29bfe); box-shadow: 0 0 20px rgba(108, 92, 231, 0.3); transition: all 0.3s ease; }
+        .neon-btn:hover { transform: translateY(-2px); box-shadow: 0 0 30px rgba(108, 92, 231, 0.5); }
+        .input-field { background: rgba(18, 6, 44, 0.8); border: 1px solid rgba(78, 65, 106, 0.5); transition: all 0.3s; width: 100%; }
+        .input-field:focus { border-color: #aca3ff; box-shadow: 0 0 10px rgba(172, 163, 255, 0.2); outline: none; }
+        
+        .avatar-glow { position: relative; }
+        .avatar-glow::after { content: ''; position: absolute; inset: -3px; border-radius: 50%; background: conic-gradient(from 0deg, var(--primary), var(--accent), var(--primary)); animation: rotate 4s linear infinite; z-index: -1; opacity: 0.6; }
+        @keyframes rotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        @media (max-width: 768px) { .desktop-only { display: none; } .mobile-nav { display: flex; } }
+        @media (min-width: 769px) { .mobile-only { display: none; } .mobile-nav { display: none; } }
+    </style>
+</head>
+<body>
+
+    <!-- 1. شاشة البوابة (The Gateway) -->
+    <div id="auth-overlay" class="fixed inset-0 z-[200] bg-[#0d0221] flex items-center justify-center p-4">
+        <div class="max-w-md w-full glass p-8 rounded-[2.5rem] shadow-2xl relative overflow-hidden">
+            
+            <!-- الخطوة 0: الاختيار (Login or Sign Up) -->
+            <div id="auth-choice" class="space-y-8 text-center animate-in fade-in">
+                <div class="space-y-2">
+                    <h1 class="text-5xl font-black italic text-[#aca3ff] tracking-tighter">VibeBox</h1>
+                    <p class="text-xs opacity-60 uppercase tracking-widest">Join the neon revolution</p>
+                </div>
+                
+                <div class="space-y-4">
+                    <button onclick="showAuthStep('login')" class="w-full bg-white/5 border border-white/10 p-5 rounded-3xl font-bold flex items-center justify-center gap-3 hover:bg-white/10 transition-all">
+                        <span class="material-icons-round">login</span> Login / تسجيل الدخول
+                    </button>
+                    <button onclick="showAuthStep('register')" class="w-full neon-btn p-5 rounded-3xl font-black text-lg flex items-center justify-center gap-3">
+                        <span class="material-icons-round">person_add</span> Sign Up / إنشاء حساب جديد
+                    </button>
+                </div>
+
+                <div id="prev-accounts-notice" class="hidden p-4 bg-white/5 rounded-2xl border border-dashed border-[#56f9f9]/30">
+                    <p class="text-[10px] text-[#56f9f9]">تم العثور على حسابات مسجلة مسبقاً على هذا الجهاز</p>
+                </div>
+            </div>
+
+            <!-- الخطوة 1: تسجيل الدخول أو التسجيل -->
+            <div id="auth-form" class="hidden space-y-6 text-center animate-in slide-in-from-bottom-4">
+                <h2 id="form-title" class="text-2xl font-bold">تسجيل الدخول</h2>
+                <div class="space-y-4 text-right">
+                    <input type="email" id="email" placeholder="البريد الإلكتروني" class="input-field p-4 rounded-2xl">
+                    <input type="password" id="pass" placeholder="كلمة المرور" class="input-field p-4 rounded-2xl">
+                    <button id="main-auth-btn" onclick="processAuth()" class="w-full neon-btn p-4 rounded-2xl font-black">متابعة</button>
+                    <button onclick="showAuthStep('choice')" class="w-full text-xs opacity-40 hover:opacity-100 transition-opacity">العودة للخلف</button>
+                </div>
+            </div>
+
+            <!-- الخطوة 2: OTP -->
+            <div id="auth-step-otp" class="hidden space-y-8 text-center animate-in fade-in">
+                <h2 class="text-2xl font-bold">تحقق من بريدك</h2>
+                <div class="flex justify-center gap-3" dir="ltr">
+                    <input type="text" maxlength="1" class="otp-input w-14 h-16 text-center bg-[#12062c] rounded-2xl border border-[#4e416a] text-2xl font-black focus:border-[#aca3ff] outline-none">
+                    <input type="text" maxlength="1" class="otp-input w-14 h-16 text-center bg-[#12062c] rounded-2xl border border-[#4e416a] text-2xl font-black focus:border-[#aca3ff] outline-none">
+                    <input type="text" maxlength="1" class="otp-input w-14 h-16 text-center bg-[#12062c] rounded-2xl border border-[#4e416a] text-2xl font-black focus:border-[#aca3ff] outline-none">
+                    <input type="text" maxlength="1" class="otp-input w-14 h-16 text-center bg-[#12062c] rounded-2xl border border-[#4e416a] text-2xl font-black focus:border-[#aca3ff] outline-none">
+                </div>
+                <button onclick="handleVerify()" class="w-full neon-btn p-4 rounded-2xl font-black">تحقق الآن</button>
+            </div>
+
+            <!-- الخطوة 3: الملف الشخصي -->
+            <div id="auth-step-profile" class="hidden space-y-6 text-center animate-in fade-in">
+                <div class="avatar-glow w-24 h-24 mx-auto rounded-full border-2 border-white/10 bg-[#1f103e] flex items-center justify-center cursor-pointer overflow-hidden">
+                    <span class="material-icons-round text-3xl opacity-30">add_a_photo</span>
+                </div>
+                <div class="space-y-4">
+                    <input type="text" id="username" placeholder="اسم المستخدم (Unique)" class="input-field p-4 rounded-2xl">
+                    <input type="text" id="displayname" placeholder="الاسم المعروض" class="input-field p-4 rounded-2xl">
+                    <button onclick="handleFinishOnboarding()" class="w-full neon-btn p-4 rounded-2xl font-black">ابدأ الاستكشاف</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- واجهة التطبيق الرئيسية (Main App) -->
+    <div id="app-content" class="hidden opacity-0 transition-opacity duration-1000 min-h-screen">
+        <!-- الهيكل البرمجي لـ VibeBox (كما في V5) -->
+        <div class="flex items-center justify-center h-screen">
+            <div class="text-center">
+                <h1 class="text-4xl font-black italic text-[#aca3ff] animate-pulse">VibeBox</h1>
+                <p class="text-sm opacity-50 mt-2">جاري استعادة جلسة العمل...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const APP_CONFIG = {
+            admins: ['admin_user', 'vibe_master'],
+            verifiedUsers: ['creator_1', 'top_vibe'],
+            platformName: 'VibeBox'
+        };
+
+        let accounts = JSON.parse(localStorage.getItem('vb_accounts')) || [];
+        let currentUser = JSON.parse(localStorage.getItem('vb_current')) || null;
+        let currentAuthMode = 'register';
+
+        function initApp() {
+            if (accounts.length > 0) {
+                document.getElementById('prev-accounts-notice').classList.remove('hidden');
+            }
+            
+            if (currentUser) {
+                launchApp();
+            }
+        }
+
+        function showAuthStep(step) {
+            const steps = ['auth-choice', 'auth-form', 'auth-step-otp', 'auth-step-profile'];
+            steps.forEach(s => document.getElementById(s).classList.add('hidden'));
+            
+            if (step === 'login') {
+                currentAuthMode = 'login';
+                document.getElementById('form-title').innerText = 'تسجيل الدخول';
+                document.getElementById('main-auth-btn').innerText = 'دخول';
+                document.getElementById('auth-form').classList.remove('hidden');
+            } else if (step === 'register') {
+                currentAuthMode = 'register';
+                document.getElementById('form-title').innerText = 'إنشاء حساب جديد';
+                document.getElementById('main-auth-btn').innerText = 'متابعة التسجيل';
+                document.getElementById('auth-form').classList.remove('hidden');
+            } else {
+                document.getElementById('auth-' + step).classList.remove('hidden');
+            }
+        }
+
+        function processAuth() {
+            const email = document.getElementById('email').value;
+            const pass = document.getElementById('pass').value;
+            if(!email || !pass) return alert("يرجى إدخال البريد وكلمة المرور");
+
+            if (currentAuthMode === 'login') {
+                const found = accounts.find(a => a.email === email);
+                if (found) {
+                    currentUser = found;
+                    saveData();
+                    launchApp();
+                } else {
+                    alert("هذا الحساب غير موجود. يرجى إنشاء حساب جديد.");
+                    showAuthStep('choice');
+                }
+            } else {
+                showAuthStep('otp');
+            }
+        }
+
+        function handleVerify() {
+            showAuthStep('profile');
+        }
+
+        function handleFinishOnboarding() {
+            const user = document.getElementById('username').value;
+            const name = document.getElementById('displayname').value;
+            const email = document.getElementById('email').value;
+
+            if(!user || !name) return alert("يرجى إكمال البيانات");
+
+            currentUser = { 
+                username: user, 
+                displayname: name, 
+                email: email,
+                verified: APP_CONFIG.verifiedUsers.includes(user),
+                isAdmin: APP_CONFIG.admins.includes(user)
+            };
+            
+            if (!accounts.some(a => a.email === email)) {
+                accounts.push(currentUser);
+            }
+            saveData();
+            launchApp();
+        }
+
+        function saveData() {
+            localStorage.setItem('vb_current', JSON.stringify(currentUser));
+            localStorage.setItem('vb_accounts', JSON.stringify(accounts));
+        }
+
+        function launchApp() {
+            document.getElementById('auth-overlay').style.transition = "all 0.8s ease";
+            document.getElementById('auth-overlay').style.opacity = "0";
+            setTimeout(() => {
+                document.getElementById('auth-overlay').style.display = 'none';
+                document.getElementById('app-content').classList.remove('hidden');
+                setTimeout(() => document.getElementById('app-content').classList.add('opacity-100'), 50);
+                // هنا يتم تحميل محتوى الموقع الفعلي (Feed, Sidebars...)
+                renderSiteContent();
+            }, 800);
+        }
+
+        function renderSiteContent() {
+            // محاكاة واجهة VibeBox الكاملة
+            document.getElementById('app-content').innerHTML = `
+                <div class="p-8 text-center space-y-4">
+                    <h1 class="text-4xl font-black text-[#aca3ff]">أهلاً بك، ${currentUser.displayname}!</h1>
+                    <p class="opacity-60">أنت الآن داخل VibeBox V6. تم استعادة بياناتك بنجاح.</p>
+                    <button onclick="logout()" class="p-4 bg-white/5 rounded-2xl border border-white/10 hover:bg-red-500/20 transition-all">تسجيل الخروج</button>
+                </div>
+            `;
+        }
+
+        function logout() {
+            localStorage.removeItem('vb_current');
+            location.reload();
+        }
+
+        // OTP inputs logic
+        document.querySelectorAll('.otp-input').forEach((input, index) => {
+            input.addEventListener('input', (e) => {
+                if (e.target.value.length === 1 && index < 3) {
+                    document.querySelectorAll('.otp-input')[index + 1].focus();
+                }
+            });
+        });
+
+        initApp();
+    </script>
+</body>
+</html>
+```
